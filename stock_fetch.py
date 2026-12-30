@@ -18,7 +18,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(BASE_DIR, "股票策略工作台.html")
@@ -138,6 +138,108 @@ def fetch_kline(code, sid):
     return tx_kline(code)
 
 
+def calc_metrics(d, cashflow=None):
+    """口径三修：3 年平均股息率、FCF 覆盖分红倍数、年化波动率（低波标注）。
+    兼容旧快照：cashflow 缺失时按需补抓，仅 1 次请求。"""
+    snap = d.get("snap") or {}
+    price = (snap.get("f43") or snap.get("f60") or 0) / 100.0
+    mktcap = snap.get("f116") or 0
+    shares = mktcap / price if price > 0 else 0
+
+    # 1) 3 年平均股息率：按分红所属年度汇总已实施派息，取今年之前最近 3 个完整年度
+    yrs = {}
+    for x in d.get("div", []):
+        if x.get("ASSIGN_PROGRESS") == "实施分配" and x.get("PRETAX_BONUS_RMB") is not None and x.get("REPORT_DATE"):
+            y = str(x["REPORT_DATE"])[:4]
+            yrs[y] = yrs.get(y, 0) + float(x["PRETAX_BONUS_RMB"]) / 10.0
+    cur_year = datetime.now().year
+    prev3 = sorted([k for k in yrs if int(k) < cur_year], reverse=True)[:3]
+    dps3 = sum(yrs[k] for k in prev3) / len(prev3) if prev3 else None
+    dy3 = dps3 / price * 100 if (dps3 is not None and price > 0) else None
+
+    # 近 12 个月已除权派息（原单点口径，保留对照）
+    cutoff = (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d")
+    dps12 = sum(float(x["PRETAX_BONUS_RMB"]) / 10.0 for x in d.get("div", [])
+                if x.get("ASSIGN_PROGRESS") == "实施分配" and x.get("PRETAX_BONUS_RMB") is not None
+                and x.get("EX_DIVIDEND_DATE") and str(x["EX_DIVIDEND_DATE"])[:10] >= cutoff)
+    dy12 = dps12 / price * 100 if price > 0 else None
+
+    # 2) FCF 覆盖倍数：近 2 个年报 (OCF - capex) / 总股本，除以 3 年平均每股派息
+    if cashflow is None:
+        cashflow = d.get("cashflow")
+    if cashflow is None:
+        try:
+            cashflow = dc("RPT_DMSK_FN_CASHFLOW", d.get("code", ""), 16, "REPORT_DATE", 1)
+        except Exception:
+            cashflow = []
+    annual = {}
+    for r in cashflow or []:
+        dt = str(r.get("REPORT_DATE") or "")[:10]
+        if dt.endswith("-12-31"):
+            annual[dt[:4]] = r
+    fcf_list = []
+    for y in sorted(annual, reverse=True)[:2]:
+        r = annual[y]
+        ocf = float(r.get("NETCASH_OPERATE") or 0)
+        capex = max(0.0, float(r.get("CONSTRUCT_LONG_ASSET") or 0))
+        if shares > 0:
+            fcf_list.append((ocf - capex) / shares)
+    fcf_ps = sum(fcf_list) / len(fcf_list) if fcf_list else None
+    fcf_cover = fcf_ps / dps3 if (fcf_ps is not None and dps3) else None
+
+    # 3) 年化波动率：近 250 个交易日日收益标准差 × sqrt(250)
+    closes = [k.get("close") for k in d.get("kline", []) if k.get("close")][-250:]
+    vol = None
+    if len(closes) > 30:
+        rets = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes)) if closes[i - 1] > 0]
+        if len(rets) > 20:
+            mu = sum(rets) / len(rets)
+            var = sum((r - mu) ** 2 for r in rets) / (len(rets) - 1)
+            vol = round(var ** 0.5 * (250 ** 0.5) * 100, 2)
+
+    # 年报口径 ROE 与 OCF/净利（累计季报 ROE 不可直接比）
+    fin_annual = [x for x in d.get("fin", []) if str(x.get("REPORTDATE") or "").endswith("-12-31")]
+    roe_ann = fin_annual[0].get("WEIGHTAVG_ROE") if fin_annual else None
+    ocf_np = None
+    if fin_annual and annual:
+        y = str(fin_annual[0]["REPORTDATE"])[:4]
+        r = annual.get(y)
+        np_ = fin_annual[0].get("PARENT_NETPROFIT")
+        if r and np_ and float(np_) != 0:
+            ocf_np = round(float(r.get("NETCASH_OPERATE") or 0) / float(np_), 2)
+
+    vol_tag = None if vol is None else ("低波" if vol < 25 else ("中波" if vol < 35 else "高波"))
+
+    return {
+        "price": rd(price), "dps3": rd(dps3, 3), "dy3": rd(dy3, 2),
+        "dps12": rd(dps12, 3), "dy12": rd(dy12, 2),
+        "fcfPs": rd(fcf_ps, 3), "fcfCover": rd(fcf_cover, 2),
+        "vol": vol, "volTag": vol_tag, "roeAnn": rd(roe_ann, 2), "ocfNpAnn": ocf_np,
+        "divYears": len(prev3), "fcfYears": len(fcf_list),
+    }
+
+
+def is_financial(industry):
+    return any(k in (industry or "") for k in ("银行", "保险", "证券", "多元金融"))
+
+
+def quality_of(m, industry=""):
+    """质量闸门：4 项各计 1 分，0=正常 / 1=留意 / >=2=降级退出；金融类豁免 FCF 与 OCF/净利。"""
+    m = m or {}
+    reasons = []
+    if m.get("dy3") is None or m["dy3"] < 4.0:
+        reasons.append("3年均息%.1f%%<4%%" % (m.get("dy3") or 0))
+    if m.get("roeAnn") is None or m["roeAnn"] < 10:
+        reasons.append("年报ROE%s<10%%" % ("—" if m.get("roeAnn") is None else "%.1f" % m["roeAnn"]))
+    if not is_financial(industry):
+        if m.get("fcfCover") is None or m["fcfCover"] < 1.2:
+            reasons.append("FCF覆盖%s<1.2x" % ("—" if m.get("fcfCover") is None else "%.1f" % m["fcfCover"]))
+        if m.get("ocfNpAnn") is None or m["ocfNpAnn"] < 0.8:
+            reasons.append("OCF/净利%s<0.8" % ("—" if m.get("ocfNpAnn") is None else "%.2f" % m["ocfNpAnn"]))
+    q = "正常" if not reasons else ("留意" if len(reasons) == 1 else "降级")
+    return q, reasons
+
+
 def fetch_one(code):
     code = re.sub(r"\D", "", code)[:6]
     if len(code) != 6:
@@ -179,13 +281,20 @@ def fetch_one(code):
         bal.append({"REPORT_DATE": str(r.get("REPORT_DATE") or "")[:10],
                     "DEBT_ASSET_RATIO": rd(r.get("DEBT_ASSET_RATIO")),
                     "MONETARYFUNDS": rd(r.get("MONETARYFUNDS"), 0), "SHORT_LOAN": rd(r.get("SHORT_LOAN"), 0)})
+    cf_raw = dc("RPT_DMSK_FN_CASHFLOW", code, 16, "REPORT_DATE", 1)
+    cashflow = [{"REPORT_DATE": str(r.get("REPORT_DATE") or "")[:10],
+                 "NETCASH_OPERATE": rd(r.get("NETCASH_OPERATE"), 0),
+                 "CONSTRUCT_LONG_ASSET": rd(r.get("CONSTRUCT_LONG_ASSET"), 0)} for r in cf_raw]
     industry = snap.get("f127") or (fin[0].get("BOARD_NAME") if fin and fin[0].get("BOARD_NAME") else "—")
-    return {
+    d = {
         "code": code, "name": snap.get("f58") or code, "industry": industry,
         "snap": snap, "kline": klines, "val": val, "fin": fin, "div": div, "bal": bal,
+        "cashflow": cashflow,
         "source": "eastmoney" if snap.get("f127") else "tencent+datacenter",
         "fetchedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+    d["metrics"] = calc_metrics(d, cashflow)
+    return d
 
 
 def read_snapshot(html):
