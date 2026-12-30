@@ -1,0 +1,154 @@
+{
+  "updated": "2026-12-30 15:56:24",
+  "lastWeeklyConfirm": "",
+  "stocks": {
+    "300750": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    },
+    "603444": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    },
+    "600132": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-30",
+      "quality": "正常",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "000651": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "需动作",
+      "lastNotified": "2026-12-30",
+      "quality": "正常",
+      "history": [
+        "2026-12-30 静默→需动作"
+      ]
+    },
+    "600741": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "正常",
+      "history": []
+    },
+    "688578": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    },
+    "601128": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-30",
+      "quality": "正常",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "603605": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-30",
+      "quality": "留意",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "601899": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    },
+    "603259": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    },
+    "600989": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-30",
+      "quality": "降级",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "601318": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "正常",
+      "history": []
+    },
+    "600036": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "正常",
+      "history": []
+    },
+    "601838": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "正常",
+      "history": []
+    },
+    "600066": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-30",
+      "quality": "降级",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "000568": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    },
+    "600750": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "",
+      "quality": "留意",
+      "history": []
+    }
+  }
+}
