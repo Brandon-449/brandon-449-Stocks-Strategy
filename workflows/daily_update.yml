@@ -1,0 +1,75 @@
+name: 观察名单收盘更新与邮箱推送
+
+on:
+  schedule:
+    - cron: '10 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 判断是否 A 股交易日
+        id: check
+        run: python deploy_upload/notify_email.py --check-only
+
+      - name: 抓取观察名单与持仓快照
+        if: steps.check.outputs.is_trading == 'true'
+        env:
+          HOLDING_CODE: ${{ secrets.HOLDING_CODE }}
+        run: |
+          python deploy_upload/stock_fetch.py --watch
+          if [ -n "$HOLDING_CODE" ]; then python deploy_upload/stock_fetch.py "$HOLDING_CODE"; fi
+
+      - name: 生成收盘简报并发送 QQ 邮箱
+        if: steps.check.outputs.is_trading == 'true'
+        env:
+          QQ_EMAIL_USER: ${{ secrets.QQ_EMAIL_USER }}
+          QQ_EMAIL_AUTH_CODE: ${{ secrets.QQ_EMAIL_AUTH_CODE }}
+          QQ_EMAIL_TO: ${{ secrets.QQ_EMAIL_TO }}
+          HOLDING_CODE: ${{ secrets.HOLDING_CODE }}
+          HOLDING_COST: ${{ secrets.HOLDING_COST }}
+          HOLDING_SHARES: ${{ secrets.HOLDING_SHARES }}
+          HOLDING_STOP: ${{ secrets.HOLDING_STOP }}
+        run: python deploy_upload/notify_email.py
+
+      - name: 准备站点目录
+        if: steps.check.outputs.is_trading == 'true'
+        run: |
+          mkdir -p site
+          cp deploy_upload/股票策略工作台.html site/index.html
+
+      - name: 配置 Pages
+        if: steps.check.outputs.is_trading == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: 上传站点文件
+        if: steps.check.outputs.is_trading == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: 部署到 GitHub Pages
+        id: deployment
+        if: steps.check.outputs.is_trading == 'true'
+        uses: actions/deploy-pages@v4
