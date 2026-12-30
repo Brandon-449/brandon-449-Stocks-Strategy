@@ -1,0 +1,26 @@
+{
+  "updated": "2026-12-30 16:00",
+  "consensusDate": "2026-12-29",
+  "source": "AlphaClue 机构一致预期 + 重大事件提醒（WorkBuddy 会话内采集，每周刷新）",
+  "discountRule": "机构一致预期当年净利同比 < -10% → 3 年均息 ×0.8 后再参与质量闸门与触发判断",
+  "lightRule": "红灯=监管工作函/违规处罚/诉讼仲裁/风险警示/业绩预降/大股东减持计划/大额解禁(>1%)；黄灯=关联交易/补充质押/高管小额减持/目标价空间<5%/前瞻净利同比<-10%；绿灯=其余",
+  "stocks": {
+    "300750": {"name": "宁德时代", "targetPrice": 396.89, "targetChg": 92.0, "npYoy26": 21.82, "instCount": 64, "buyRatio": 100.0, "ratingCount": 31, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-08-10 10派14.11元", "2026-12-24 控股股东赠与150万股予上海交大教育基金会（非减持）"]},
+    "603444": {"name": "吉比特", "targetPrice": 451.53, "targetChg": 35.53, "npYoy26": 12.22, "instCount": 45, "buyRatio": 100.0, "ratingCount": 21, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-09-17 10派100元", "2026-11-13 10派60元"]},
+    "600132": {"name": "重庆啤酒", "targetPrice": 40.70, "targetChg": -4.29, "npYoy26": -9.67, "instCount": 54, "buyRatio": 100.0, "ratingCount": 18, "light": "黄灯", "discount": 1.0, "flags": ["目标价低于现价 4.29%", "2026E净利 -9.67%，接近 -10% 折扣线"], "events": ["2026-06-18 10派12元", "2026-12-18 10派13元"]},
+    "000651": {"name": "格力电器", "targetPrice": 46.34, "targetChg": 16.72, "npYoy26": -17.36, "instCount": 41, "buyRatio": 100.0, "ratingCount": 22, "light": "黄灯", "discount": 0.8, "flags": ["2026E净利 -17.36% < -10%，3年均息打8折", "2026-07-16 珠海明骏补充质押6891万股", "2026-10-28 京海增持计划6~12亿+不减持承诺（正面）"], "events": ["2026-08-27 10派20元", "2026-10-28 京海互联网科技拟增持6~12亿元并承诺6个月不减持", "2026-10~11 董明珠等高管多次增持", "2026-07-16 珠海明骏补充质押6890.97万股"]},
+    "600741": {"name": "华域汽车", "targetPrice": 20.21, "targetChg": 19.94, "npYoy26": -7.16, "instCount": 15, "buyRatio": 100.0, "ratingCount": 8, "light": "红灯", "discount": 1.0, "flags": ["2026-11-09 股权收购相关事项监管工作函"], "events": ["2026-07-28 10派10元", "2026-11-09 收到关于股权收购相关事项的监管工作函"]},
+    "688578": {"name": "艾力斯", "targetPrice": 116.07, "targetChg": 49.81, "npYoy26": 32.41, "instCount": 29, "buyRatio": 100.0, "ratingCount": 9, "light": "红灯", "discount": 1.0, "flags": ["2026-11-05 诉讼仲裁公告", "2026-07-01 核心技术人员减持2000股"], "events": ["2026-06-01 10派6元", "2026-07-01 核心技术人员姜勇减持2000股", "2026-09-02 10派6元", "2026-11-05 公司发出诉讼仲裁公告"]},
+    "601128": {"name": "常熟银行", "targetPrice": 7.57, "targetChg": 21.46, "npYoy26": 10.10, "instCount": 39, "buyRatio": 100.0, "ratingCount": 8, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-06-08 多名董监高集体增持", "2026-06-09 10派1.2元转1股", "2026-11-13 10派1.3元"]},
+    "603605": {"name": "珀莱雅", "targetPrice": 68.88, "targetChg": 45.23, "npYoy26": 16.24, "instCount": 58, "buyRatio": 100.0, "ratingCount": 23, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-07-22 10派12元", "2026-10-16 10派11.8元"]},
+    "601899": {"name": "紫金矿业", "targetPrice": 38.23, "targetChg": 56.05, "npYoy26": 48.85, "instCount": 45, "buyRatio": 100.0, "ratingCount": 18, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-06-26 10派3.8元", "2026-08-21 10派4.2元", "2026-12 邹来昌等董监高多次增持"]},
+    "603259": {"name": "药明康德", "targetPrice": 209.89, "targetChg": 34.24, "npYoy26": 28.01, "instCount": 57, "buyRatio": 100.0, "ratingCount": 27, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-09-04 10派5.1元"]},
+    "600989": {"name": "宝丰能源", "targetPrice": 33.20, "targetChg": 54.94, "npYoy26": 63.23, "instCount": 47, "buyRatio": 100.0, "ratingCount": 25, "light": "红灯", "discount": 1.0, "flags": ["2026-12-08 安全生产处罚16.5万元", "2026-09-01 特种设备处罚15万元"], "events": ["2026-09-01 10派4.2元", "2026-09-01 特种设备安全处罚15万元", "2026-12-08 安全生产处罚16.5万元"]},
+    "601318": {"name": "中国平安", "targetPrice": 74.06, "targetChg": 33.85, "npYoy26": -15.47, "instCount": 31, "buyRatio": 100.0, "ratingCount": 26, "light": "黄灯", "discount": 0.8, "flags": ["2026E净利 -15.47% < -10%，3年均息打8折"], "events": ["2026-06-10 10派17.5元", "2026-09-10 10派9.8元", "2026-12-16 马明哲等高管集体增持"]},
+    "600036": {"name": "招商银行", "targetPrice": 54.77, "targetChg": 22.39, "npYoy26": 2.63, "instCount": 38, "buyRatio": 100.0, "ratingCount": 16, "light": "红灯", "discount": 1.0, "flags": ["2026-07-17 违规处罚罚款650万元"], "events": ["2026-07-10 10派10.03元", "2026-07-17 罚款650万元"]},
+    "601838": {"name": "成都银行", "targetPrice": 22.30, "targetChg": 2.72, "npYoy26": 5.47, "instCount": 34, "buyRatio": 100.0, "ratingCount": 12, "light": "黄灯", "discount": 1.0, "flags": ["一致预期目标价空间仅 +2.72% < 5%"], "events": ["2026-07-13 10派9.21元", "2026-09-18 10派4.89元"]},
+    "600066": {"name": "宇通客车", "targetPrice": 41.67, "targetChg": 21.62, "npYoy26": 8.69, "instCount": 36, "buyRatio": 100.0, "ratingCount": 21, "light": "黄灯", "discount": 1.0, "flags": ["2026-12-19 6.82亿元向控股股东购买宇通商用车100%股权（关联交易）"], "events": ["2026-12-19 关联交易6.82亿元", "2026-12-18 副总经理晁莉红上任"]},
+    "000568": {"name": "泸州老窖", "targetPrice": 97.45, "targetChg": 6.82, "npYoy26": -41.48, "instCount": 58, "buyRatio": 100.0, "ratingCount": 27, "light": "黄灯", "discount": 0.8, "flags": ["2026E净利 -41.48% < -10%，3年均息打8折", "一致预期目标价空间仅 +6.82%"], "events": ["2026-08-28 10派44.1712元", "2026-09-28 解禁10.09万股（0.01%）", "2026-12-10 控股股东拟增持5000万~1亿元并承诺不减持"]},
+    "600750": {"name": "华润江中", "targetPrice": 29.93, "targetChg": 31.75, "npYoy26": 2.16, "instCount": 20, "buyRatio": 100.0, "ratingCount": 6, "light": "绿灯", "discount": 1.0, "flags": [], "events": ["2026-06-01 解禁13.99万股（0.02%）", "2026-06-22 10派8.8元", "2026-09-11 10派5元"]}
+  }
+}

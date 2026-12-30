@@ -1,0 +1,48 @@
+name: 决策日志月度汇总
+
+on:
+  schedule:
+    # 北京时间每月 1~7 日 15:20，取本月首个交易日发一次；非交易日自动跳过
+    - cron: '20 7 1-7 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 判断是否 A 股交易日
+        id: check
+        run: python notify_email.py --check-only
+
+      - name: 生成决策日志月报并推送 QQ 邮箱
+        if: steps.check.outputs.is_trading == 'true'
+        env:
+          QQ_EMAIL_USER: ${{ secrets.QQ_EMAIL_USER }}
+          QQ_EMAIL_AUTH_CODE: ${{ secrets.QQ_EMAIL_AUTH_CODE }}
+          QQ_EMAIL_TO: ${{ secrets.QQ_EMAIL_TO }}
+        run: python decision_log.py --monthly-auto
+
+      - name: 回写决策日志与月报归档
+        if: steps.check.outputs.is_trading == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add decision_log.json
+          for f in 决策日志_*.html 决策日志_*.md; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 决策日志月度归因归档"
+            git push
+          fi

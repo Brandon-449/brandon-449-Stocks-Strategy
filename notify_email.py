@@ -38,6 +38,7 @@ SMTP_HOST = "smtp.qq.com"
 SMTP_PORT = 465
 HTML_PATH = stock_fetch.HTML_PATH
 STATE_PATH = os.path.join(stock_fetch.BASE_DIR, "watch_state.json")
+RESEARCH_PATH = os.path.join(stock_fetch.BASE_DIR, "research", "watch_research.json")
 PREVIEW_PATH = HTML_PATH.replace(".html", "_邮件预览.html")
 
 # 指数对照：A 股三大指数 + 红利低波（固定基准）+ 红利低波100（辅助）
@@ -120,7 +121,7 @@ def load_state():
             return json.load(io.open(STATE_PATH, encoding="utf-8"))
         except Exception:
             pass
-    return {"updated": "", "lastWeeklyConfirm": "", "stocks": {}}
+    return {"updated": "", "lastWeeklyConfirm": "", "stocks": {}, "events": []}
 
 
 def save_state(state):
@@ -146,6 +147,19 @@ def metrics_of(d):
     return m
 
 
+def load_research():
+    """读取研究增强包（每周由 WorkBuddy 会话内连接器刷新并随仓库提交）。"""
+    try:
+        return json.load(io.open(RESEARCH_PATH, encoding="utf-8"))
+    except Exception:
+        return {"updated": "", "stocks": {}}
+
+
+def light_tag(light):
+    cls = "red" if light == "红灯" else ("yellow" if light == "黄灯" else "green")
+    return '<span class="tag %s">%s</span>' % (cls, light or "绿灯")
+
+
 CSS = ("body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;font-size:13px;color:#222;line-height:1.6}"
        "h2{font-size:15px;font-weight:500;margin:16px 0 8px}"
        "h3{font-size:14px;font-weight:500;margin:18px 0 8px}"
@@ -168,6 +182,7 @@ CSS = ("body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;f
 
 def build_report(html, snap, seed, note, state, indices, today, force=False):
     stocks = snap.get("stocks") or {}
+    rmap = load_research().get("stocks") or {}
     good_price = [s for s in seed.get("stocks", []) if s.get("group") == "good_price"]
     good_wait = [s for s in seed.get("stocks", []) if s.get("group") == "good_wait"]
     updated = snap.get("updated") or "—"
@@ -176,8 +191,10 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
     fresh_txt = "今日已更新 %d/%d" % (fresh, len(want))
 
     old_stocks = state.get("stocks") or {}
-    new_state = {"updated": "", "lastWeeklyConfirm": state.get("lastWeeklyConfirm", ""), "stocks": {}}
+    new_state = {"updated": "", "lastWeeklyConfirm": state.get("lastWeeklyConfirm", ""),
+                 "stocks": {}, "events": list(state.get("events") or [])[-200:]}
     events = []          # 当日新发生的分级事件（用于决定是否推送）
+    event_log = []       # 落盘留痕的事件（供决策日志月度归因）
     active_red, active_yellow = [], []
     rows_price, rows_wait, chgs = [], [], []
 
@@ -202,7 +219,17 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
         if not d:
             continue
         m = metrics_of(d)
-        q, reasons = stock_fetch.quality_of(m, d.get("industry"))
+        r = rmap.get(c) or {}
+        disc = r.get("discount") or 1.0
+        dy3_raw = m.get("dy3")
+        dy3_eff = (dy3_raw * disc) if (dy3_raw is not None and disc != 1.0) else dy3_raw
+        m_q = dict(m)
+        m_q["dy3"] = dy3_eff
+        q, reasons = stock_fetch.quality_of(m_q, d.get("industry"))
+        if disc != 1.0 and reasons:
+            reasons = ["3年均息 %.2f%%→%.2f%%（预期下修8折）低于4%%" % (dy3_raw or 0, dy3_eff or 0)
+                       if x.startswith("3年均息") else x for x in reasons]
+        light = r.get("light") or "绿灯"
         p, chg = price_of(d), chg_of(d)
         if chg is not None:
             chgs.append(chg)
@@ -214,7 +241,12 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
         is_gp = s.get("group") == "good_price"
 
         if is_gp:
-            if dist is not None and dist <= 0 and q != "降级":
+            if dist is not None and dist <= 0 and q != "降级" and light == "红灯":
+                level = "留意"
+                why = "现价 %.2f ≤ 首批触发 %.2f，但公告红灯（%s）" % (
+                    p, t1, "；".join(r.get("flags") or ["风险事件"]))
+                action = "暂停买入，先核验公告原文与风险释放情况"
+            elif dist is not None and dist <= 0 and q != "降级":
                 level = "需动作"
                 why = "现价 %.2f ≤ 首批触发 %.2f，且质量闸门%s" % (p, t1, "正常" if q == "正常" else "仅 1 项留意")
                 action = "可按纪律分批建首批；买入前人工核对财报、分红可持续性与行业趋势"
@@ -250,6 +282,16 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
             why = "质量 %s" % q
             action = action or "按纪律观察，暂不操作"
 
+        addon = []
+        if disc != 1.0:
+            addon.append("2026E净利同比 %+.1f%%，3年均息 %.2f%%→%.2f%%（8折）" % (
+                r.get("npYoy26") or 0, dy3_raw or 0, dy3_eff or 0))
+        if light != "绿灯" and level != "静默" and light not in why:
+            addon.append("公告%s：%s" % (light, "；".join(r.get("flags") or [])[:80] or "见明细"))
+        if addon and level != "静默":
+            why += "；" + "；".join(addon)
+        why = why.replace("<", "＜").replace(">", "＞")
+
         # 状态变化才产生新事件，避免同一信号天天推送
         is_new = force or (level != "静默" and (level != (old.get("lastLevel") or "静默") or q_down))
         hist = list(old.get("history") or [])
@@ -258,7 +300,15 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
         if level != "静默" and level != old.get("lastLevel"):
             hist.append("%s %s→%s" % (today, old.get("lastLevel") or "静默", level))
         if is_new:
-            events.append({"level": level, "code": c, "name": d.get("name"), "why": why, "action": action})
+            ev = {"date": today, "code": c, "name": d.get("name"), "level": level,
+                  "price": p, "trigger": t1, "why": why, "action": action,
+                  "quality": q, "dy3": dy3_eff, "dy3Raw": dy3_raw, "discount": disc,
+                  "targetPrice": r.get("targetPrice"), "targetChg": r.get("targetChg"),
+                  "npYoy26": r.get("npYoy26"), "light": light,
+                  "vol": m.get("vol"), "volTag": m.get("volTag"), "fcfCover": m.get("fcfCover")}
+            if level != "静默":
+                events.append({"level": level, "code": c, "name": d.get("name"), "why": why, "action": action})
+                event_log.append(ev)
         if level == "需动作":
             active_red.append("%s %s" % (c, d.get("name")))
         elif level == "留意":
@@ -275,32 +325,42 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
             "gray" if q == "正常" else ("yellow" if q == "留意" else "red"), q)
         dist_txt = ("<strong>已触发 %.1f%%</strong>" % dist) if (dist is not None and dist <= 0) else (
             "还需跌 %.1f%%" % dist if dist is not None else "—")
-        metrics_txt = ("3年均息 %.2f%%（单点 %.2f%%）｜FCF覆盖 %sx｜波动 %s｜%s" % (
-            m.get("dy3") or 0, m.get("dy12") or 0,
+        dy3_txt = ("%.2f%%" % dy3_eff) if dy3_eff is not None else "—"
+        if disc != 1.0:
+            dy3_txt += "<br><span style='color:#b8860b'>8折前 %.2f%%</span>" % (dy3_raw or 0)
+        metrics_txt = ("3年均息 %s（单点 %.2f%%）｜FCF覆盖 %sx｜波动 %s｜%s" % (
+            ("%.2f%%" % dy3_eff) if dy3_eff is not None else "—", m.get("dy12") or 0,
             "—" if m.get("fcfCover") is None else "%.2f" % m["fcfCover"],
             vol_txt, "；".join(reasons) or "闸门通过"))
+        fwd_txt = ("目标 %.2f（%s）<br>26E净利 %+.1f%%｜%d家" % (
+            r["targetPrice"], color_num(r.get("targetChg"), "%", 1),
+            r.get("npYoy26") or 0, r.get("instCount") or 0)) if r.get("targetPrice") else "—"
+        notice_txt = light_tag(light) + (
+            "<br><span style='color:#666'>%s</span>" % esc((r.get("flags") or [""])[0])[:90]
+            if r.get("flags") else "")
         if is_gp:
             rows_price.append(
                 "<tr><td>%s</td><td>%s</td><td class='n'>%s</td><td class='n'>%s</td>"
                 "<td class='n'>%s</td><td class='n'>%s</td><td class='n'>%s</td><td class='n'>%s</td>"
-                "<td>%s</td><td class='note'>%s<br>%s</td></tr>" % (
+                "<td>%s</td><td class='note'>%s</td><td class='note'>%s</td><td class='note'>%s<br>%s</td></tr>" % (
                     esc(c), esc(d.get("name")),
                     ("%.2f" % p) if p else "—", color_num(chg),
                     ("%.2f" % t1) if t1 else esc(s.get("trigger", "—")),
                     ("%.2f" % t2) if t2 else "—", dist_txt,
-                    ("%.2f%%" % m["dy3"]) if m.get("dy3") is not None else "—",
-                    q_tag, esc(metrics_txt), esc(s.get("note", ""))))
+                    dy3_txt, q_tag, fwd_txt, notice_txt,
+                    esc(metrics_txt), esc(s.get("note", ""))))
         else:
             rows_wait.append(
                 "<tr><td>%s</td><td>%s</td><td class='n'>%s</td><td class='n'>%s</td>"
                 "<td class='n'>%s</td><td class='n'>%s</td><td class='n'>%s</td><td>%s</td>"
-                "<td class='note'>%s<br>%s</td></tr>" % (
+                "<td class='note'>%s</td><td class='note'>%s</td><td class='note'>%s<br>%s</td></tr>" % (
                     esc(c), esc(d.get("name")),
                     ("%.2f" % p) if p else "—", color_num(chg),
-                    ("%.2f%%" % m["dy3"]) if m.get("dy3") is not None else "—",
+                    dy3_txt,
                     ("%.2f" % m["vol"]) if m.get("vol") is not None else "—",
                     ("距上限 +%.1f%%" % dist) if dist is not None else esc(s.get("trigger", "—")),
-                    q_tag, esc(metrics_txt), esc(s.get("note", ""))))
+                    q_tag, fwd_txt, notice_txt,
+                    esc(metrics_txt), esc(s.get("note", ""))))
 
     # 第一段：今日动作
     if events:
@@ -347,7 +407,8 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
     n_yellow = sum(1 for e in events if e["level"] == "留意")
     level = "需动作" if n_red else ("留意" if n_yellow else "无动作")
     subject = "【%s】%s｜需动作 %d · 留意 %d" % (level, today, n_red, n_yellow)
-    summary = "数据截至 %s｜%s｜%s｜基准：红利低波" % (esc(updated), esc(note), esc(fresh_txt))
+    rdate = load_research().get("consensusDate") or "—"
+    summary = "行情截至 %s｜%s｜%s｜一致预期 %s｜基准：红利低波" % (esc(updated), esc(note), esc(fresh_txt), esc(rdate))
 
     body = (
         "<html><head><meta charset='utf-8'><style>%s</style></head><body>"
@@ -358,19 +419,29 @@ def build_report(html, snap, seed, note, state, indices, today, force=False):
         "<h3>一、好公司 · 好价格（%d 只）</h3>"
         "<table><thead><tr><th>代码</th><th>名称</th><th class='n'>现价</th><th class='n'>涨跌</th>"
         "<th class='n'>首批触发</th><th class='n'>加码触发</th><th class='n'>距离</th>"
-        "<th class='n'>3年均息</th><th>质量</th><th>口径三修明细 / 逻辑与硬伤</th></tr></thead><tbody>%s</tbody></table>"
+        "<th class='n'>3年均息(折后)</th><th>质量</th><th>前瞻一致预期</th><th>公告红绿灯</th><th>口径三修明细 / 逻辑与硬伤</th></tr></thead><tbody>%s</tbody></table>"
         "<h3>二、好公司 · 等回调（%d 只）</h3>"
         "<table><thead><tr><th>代码</th><th>名称</th><th class='n'>现价</th><th class='n'>涨跌</th>"
-        "<th class='n'>3年均息</th><th class='n'>年化波动</th><th class='n'>距离</th>"
-        "<th>质量</th><th>口径三修明细 / 逻辑与硬伤</th></tr></thead><tbody>%s</tbody></table>"
+        "<th class='n'>3年均息(折后)</th><th class='n'>年化波动</th><th class='n'>距离</th>"
+        "<th>质量</th><th>前瞻一致预期</th><th>公告红绿灯</th><th>口径三修明细 / 逻辑与硬伤</th></tr></thead><tbody>%s</tbody></table>"
         "<p class='foot'>口径：3 年平均股息率＝分红所属年度近 3 个完整年度已实施派息均值÷现价；"
         "FCF 覆盖＝近 2 年报 (经营现金流−购建长期资产)/总股本 ÷ 3 年均每股派息（金融类豁免）；"
         "年化波动率＝近 250 交易日日收益标准差×√250（&lt;25%% 低波 / 25~35%% 中波 / &gt;35%% 高波）。"
-        "质量闸门 4 项（3 年均息≥4%%、年报 ROE≥10%%、FCF 覆盖≥1.2x、OCF/净利≥0.8），0 项不过=正常 / 1 项=留意 / ≥2 项=降级。<br>"
-        "触发价与风控位仅为观察纪律，推送为信号而非买入通知书，每条均需人工核验财报、分红可持续性与行业趋势。<br>"
+        "质量闸门 4 项（3 年均息≥4%%、年报 ROE≥10%%、FCF 覆盖≥1.2x、OCF/净利≥0.8），0 项不过=正常 / 1 项=留意 / ≥2 项=降级。"
+        "前瞻折扣：机构一致预期当年净利同比 &lt; −10%% 时，3 年均息 ×0.8 后再过闸门与触发判断；公告红灯时「需动作」降级为「留意」。<br>"
+        "研究增强包（一致预期与公告红绿灯）每周刷新，来源 AlphaClue，仅作交叉验证；触发价与风控位仅为观察纪律，推送为信号而非买入通知书，每条均需人工核验财报、分红可持续性与行业趋势。<br>"
         "免责声明：以上基于公开数据与量化筛选，仅供参考，不构成投资建议。市场有风险，投资需谨慎。</p>"
         "</body></html>" % (CSS, esc(level), actions_html, summary, idx_rows, hold_html,
                             len(good_price), "".join(rows_price), len(good_wait), "".join(rows_wait)))
+    if event_log:
+        seen = set((str(x.get("date")), str(x.get("code")), str(x.get("level"))) for x in new_state["events"])
+        for ev in event_log:
+            key = (ev["date"], ev["code"], ev["level"])
+            if key not in seen:
+                new_state["events"].append(ev)
+                seen.add(key)
+        new_state["events"] = new_state["events"][-200:]
+
     text = "%s %s｜%s｜需动作 %d 留意 %d" % (level, today, note, n_red, n_yellow)
     return subject, body, text, level, new_state, events
 
