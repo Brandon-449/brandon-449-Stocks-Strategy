@@ -1,0 +1,282 @@
+{
+  "updated": "2026-12-30 16:02:48",
+  "lastWeeklyConfirm": "",
+  "stocks": {
+    "600132": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "000651": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "需动作",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": [
+        "2026-12-30 静默→需动作"
+      ]
+    },
+    "600741": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": []
+    },
+    "601128": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "603444": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": []
+    },
+    "603605": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "300750": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": []
+    },
+    "688578": {
+      "stage": "good_price",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": []
+    },
+    "601899": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": []
+    },
+    "603259": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": []
+    },
+    "600989": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-31",
+      "quality": "降级",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "601318": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": []
+    },
+    "600036": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": []
+    },
+    "601838": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "正常",
+      "history": []
+    },
+    "600066": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "留意",
+      "lastNotified": "2026-12-31",
+      "quality": "降级",
+      "history": [
+        "2026-12-30 静默→留意"
+      ]
+    },
+    "000568": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": []
+    },
+    "600750": {
+      "stage": "good_wait",
+      "addedAt": "2026-12-30",
+      "lastLevel": "静默",
+      "lastNotified": "2026-12-31",
+      "quality": "留意",
+      "history": []
+    }
+  },
+  "events": [
+    {
+      "date": "2026-12-30",
+      "code": "600132",
+      "name": "重庆啤酒",
+      "level": "留意",
+      "price": 42.66,
+      "trigger": 42.5,
+      "why": "距首批触发还需跌 0.4%；公告黄灯：目标价低于现价 4.29%；2026E净利 -9.67%，接近 -10% 折扣线",
+      "action": "挂价格提醒，不主动操作",
+      "quality": "正常",
+      "dy3": 6.02,
+      "dy3Raw": 6.02,
+      "discount": 1.0,
+      "targetPrice": 40.7,
+      "targetChg": -4.29,
+      "npYoy26": -9.67,
+      "light": "黄灯",
+      "vol": 26.57,
+      "volTag": "中波",
+      "fcfCover": 1.48
+    },
+    {
+      "date": "2026-12-30",
+      "code": "000651",
+      "name": "格力电器",
+      "level": "需动作",
+      "price": 39.63,
+      "trigger": 39.7,
+      "why": "现价 39.63 ≤ 首批触发 39.70，且质量闸门正常；2026E净利同比 -17.4%，3年均息 7.05%→5.64%（8折）；公告黄灯：2026E净利 -17.36% ＜ -10%，3年均息打8折；2026-07-16 珠海明骏补充质押6891万股；2026-10-28 京海增持计划6~12亿+",
+      "action": "可按纪律分批建首批；买入前人工核对财报、分红可持续性与行业趋势",
+      "quality": "正常",
+      "dy3": 5.640000000000001,
+      "dy3Raw": 7.05,
+      "discount": 0.8,
+      "targetPrice": 46.34,
+      "targetChg": 16.72,
+      "npYoy26": -17.36,
+      "light": "黄灯",
+      "vol": 18.21,
+      "volTag": "低波",
+      "fcfCover": 2.26
+    },
+    {
+      "date": "2026-12-30",
+      "code": "601128",
+      "name": "常熟银行",
+      "level": "留意",
+      "price": 6.25,
+      "trigger": 6.2,
+      "why": "距首批触发还需跌 0.8%",
+      "action": "挂价格提醒，不主动操作",
+      "quality": "正常",
+      "dy3": 4.11,
+      "dy3Raw": 4.11,
+      "discount": 1.0,
+      "targetPrice": 7.57,
+      "targetChg": 21.46,
+      "npYoy26": 10.1,
+      "light": "绿灯",
+      "vol": 16.01,
+      "volTag": "低波",
+      "fcfCover": 19.09
+    },
+    {
+      "date": "2026-12-30",
+      "code": "603605",
+      "name": "珀莱雅",
+      "level": "留意",
+      "price": 47.55,
+      "trigger": 47.4,
+      "why": "距首批触发还需跌 0.3%",
+      "action": "挂价格提醒，不主动操作",
+      "quality": "留意",
+      "dy3": 3.14,
+      "dy3Raw": 3.14,
+      "discount": 1.0,
+      "targetPrice": 68.88,
+      "targetChg": 45.23,
+      "npYoy26": 16.24,
+      "light": "绿灯",
+      "vol": 35.02,
+      "volTag": "高波",
+      "fcfCover": 2.39
+    },
+    {
+      "date": "2026-12-30",
+      "code": "600989",
+      "name": "宝丰能源",
+      "level": "留意",
+      "price": 21.86,
+      "trigger": null,
+      "why": "质量降级（3年均息2.1%＜4%；FCF覆盖1.1＜1.2x）；公告红灯：2026-12-08 安全生产处罚16.5万元；2026-09-01 特种设备处罚15万元",
+      "action": "从等回调清单降级，取消等待",
+      "quality": "降级",
+      "dy3": 2.12,
+      "dy3Raw": 2.12,
+      "discount": 1.0,
+      "targetPrice": 33.2,
+      "targetChg": 54.94,
+      "npYoy26": 63.23,
+      "light": "红灯",
+      "vol": 45.08,
+      "volTag": "高波",
+      "fcfCover": 1.11
+    },
+    {
+      "date": "2026-12-30",
+      "code": "600066",
+      "name": "宇通客车",
+      "level": "留意",
+      "price": 34.24,
+      "trigger": 30.0,
+      "why": "质量降级（FCF覆盖1.1＜1.2x；OCF/净利0.58＜0.8）；公告黄灯：2026-12-19 6.82亿元向控股股东购买宇通商用车100%股权（关联交易）",
+      "action": "从等回调清单降级，取消等待",
+      "quality": "降级",
+      "dy3": 5.35,
+      "dy3Raw": 5.35,
+      "discount": 1.0,
+      "targetPrice": 41.67,
+      "targetChg": 21.62,
+      "npYoy26": 8.69,
+      "light": "黄灯",
+      "vol": 36.54,
+      "volTag": "高波",
+      "fcfCover": 1.11
+    }
+  ]
+}
