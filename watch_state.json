@@ -1,15 +1,17 @@
 {
-  "updated": "2026-12-30 16:02:48",
+  "updated": "2026-12-31 12:51:05",
   "lastWeeklyConfirm": "",
   "stocks": {
     "600132": {
       "stage": "good_price",
       "addedAt": "2026-12-30",
-      "lastLevel": "留意",
+      "lastLevel": "需动作",
       "lastNotified": "2026-12-31",
-      "quality": "正常",
+      "quality": "留意",
       "history": [
-        "2026-12-30 静默→留意"
+        "2026-12-30 静默→留意",
+        "2026-12-31 质量 正常→留意（排除闸门警示：商誉/净资产 36.8%>30%）",
+        "2026-12-31 留意→需动作"
       ]
     },
     "000651": {
@@ -43,10 +45,12 @@
     "603444": {
       "stage": "good_price",
       "addedAt": "2026-12-30",
-      "lastLevel": "静默",
+      "lastLevel": "留意",
       "lastNotified": "2026-12-31",
       "quality": "正常",
-      "history": []
+      "history": [
+        "2026-12-31 静默→留意"
+      ]
     },
     "603605": {
       "stage": "good_price",
@@ -137,10 +141,13 @@
     "000568": {
       "stage": "good_wait",
       "addedAt": "2026-12-30",
-      "lastLevel": "静默",
+      "lastLevel": "留意",
       "lastNotified": "2026-12-31",
-      "quality": "留意",
-      "history": []
+      "quality": "降级",
+      "history": [
+        "2026-12-31 质量 留意→降级（OCF/净利0.66<0.8；TTM净利同比-54.6%≤−30% 且 上年度派息率78%≥70%（分红下修风险））",
+        "2026-12-31 静默→留意"
+      ]
     },
     "600750": {
       "stage": "good_wait",
@@ -277,6 +284,96 @@
       "vol": 36.54,
       "volTag": "高波",
       "fcfCover": 1.11
+    },
+    {
+      "date": "2026-12-31",
+      "code": "600132",
+      "name": "重庆啤酒",
+      "level": "需动作",
+      "price": 42.44,
+      "trigger": 42.5,
+      "why": "现价 42.44 ≤ 首批触发 42.50，且质量闸门仅 1 项留意；公告黄灯：目标价低于现价 4.29%；2026E净利 -9.67%，接近 -10% 折扣线",
+      "action": "可按纪律分批建首批；买入前人工核对财报、分红可持续性与行业趋势",
+      "quality": "留意",
+      "dy3": 6.05,
+      "dy3Raw": 6.05,
+      "discount": 1.0,
+      "targetPrice": 40.7,
+      "targetChg": -4.29,
+      "npYoy26": -9.67,
+      "light": "黄灯",
+      "vol": 26.56,
+      "volTag": "中波",
+      "fcfCover": 1.48,
+      "margin": 2.49,
+      "hurdle": 3.56,
+      "netCash": 10.9,
+      "netCashRatio": 5.3,
+      "cashLevel": "无保护",
+      "cashTarget": 50.47,
+      "ttmNpYoy": 8.4,
+      "payout": 98.4,
+      "attrType": "杀估值不杀业绩"
+    },
+    {
+      "date": "2026-12-31",
+      "code": "603444",
+      "name": "吉比特",
+      "level": "留意",
+      "price": 335.31,
+      "trigger": 330.0,
+      "why": "距首批触发还需跌 1.6%",
+      "action": "挂价格提醒，不主动操作",
+      "quality": "正常",
+      "dy3": 3.64,
+      "dy3Raw": 3.64,
+      "discount": 1.0,
+      "targetPrice": 451.53,
+      "targetChg": 35.53,
+      "npYoy26": 12.22,
+      "light": "绿灯",
+      "vol": 36.25,
+      "volTag": "高波",
+      "fcfCover": 2.29,
+      "margin": 0.08,
+      "hurdle": 3.56,
+      "netCash": 52.6,
+      "netCashRatio": 21.8,
+      "cashLevel": "轻度",
+      "cashTarget": 257.02,
+      "ttmNpYoy": 44.2,
+      "payout": 78.7,
+      "attrType": "杀估值不杀业绩"
+    },
+    {
+      "date": "2026-12-31",
+      "code": "000568",
+      "name": "泸州老窖",
+      "level": "留意",
+      "price": 91.79,
+      "trigger": null,
+      "why": "质量由 留意 降为 降级（OCF/净利0.66＜0.8；TTM净利同比-54.6%≤−30% 且 上年度派息率78%≥70%（分红下修风险））；2026E净利同比 -41.5%，3年均息 6.22%→3.73%（×0.6）；公告黄灯：2026E净利 -41.48% ＜ -10%，3年均息×0.6；一致预期目标价空间仅 +6.82%",
+      "action": "从等回调清单降级，取消等待",
+      "quality": "降级",
+      "dy3": 3.73,
+      "dy3Raw": 6.22,
+      "discount": 0.6,
+      "targetPrice": 97.45,
+      "targetChg": 6.82,
+      "npYoy26": -41.48,
+      "light": "黄灯",
+      "vol": 33.55,
+      "volTag": "中波",
+      "fcfCover": 1.38,
+      "margin": 0.17,
+      "hurdle": 3.56,
+      "netCash": 222.2,
+      "netCashRatio": 16.5,
+      "cashLevel": "无保护",
+      "cashTarget": 67.34,
+      "ttmNpYoy": -54.6,
+      "payout": 78.5,
+      "attrType": "估值扩张撑市值"
     }
   ]
 }
